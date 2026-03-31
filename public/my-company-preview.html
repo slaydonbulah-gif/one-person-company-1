@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的公司 - 界面预览</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #120a07;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .preview-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .preview-header {
+            padding: 20px;
+            text-align: center;
+            background: rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .preview-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        
+        .interface-card {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37);
+        }
+        
+        .interface-title {
+            font-size: 2.5em;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ec5b13, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border-left: 3px solid #ec5b13;
+        }
+        
+        .feature-icon {
+            font-size: 1.5em;
+            color: #ec5b13;
+        }
+        
+        .status-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(236, 91, 19, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(236, 91, 19, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="preview-container">
+        <div class="preview-header">
+            <h1>一人公司平台 - 我的公司界面</h1>
+            <p>React + TypeScript 3D团队展示界面</p>
+        </div>
+        
+        <div class="preview-content">
+            <div class="interface-card">
+                <div class="interface-title">🎯 我的公司界面</div>
+                <p>这是一个现代化的3D团队管理界面，包含以下核心功能：</p>
+                
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">🔄</div>
+                        <div>
+                            <strong>3D旋转团队展示</strong>
+                            <div style="font-size: 0.9em; color: #ccc;">7个团队成员卡片</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">👥</div>
+                        <div>
+                            <strong>角色市场</strong>
+                            <div style="font-size: 0.9em; color: #ccc;">133个可雇佣角色</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">🎨</div>
+                        <div>
+                            <strong>深紫渐变设计</strong>
+                            <div style="font-size: 0.9em; color: #ccc;">毛玻璃效果</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">⚡</div>
+                        <div>
+                            <strong>橙色主题</strong>
+                            <div style="font-size: 0.9em; color: #ccc;">#ec5b13主色调</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">🎛️</div>
+                        <div>
+                            <strong>交互控制</strong>
+                            <div style="font-size: 0.9em; color: #ccc;">拖动旋转 + 点击选中</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-item">
+                        <div class="feature-icon">📊</div>
+                        <div>
+                            <strong>智能筛选</strong>
+                            <div style="font-size: 0.9em; color: #ccc;">角色搜索 + 分类</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="status-info">
+                    <h3>📋 当前状态</h3>
+                    <p><strong>界面代码：</strong> ✅ 已完成</p>
+                    <p><strong>开发服务器：</strong> 🔄 依赖安装中</p>
+                    <p><strong>预览访问：</strong> http://localhost:5174 (安装完成后)</p>
+                    <p><strong>静态预览：</strong> 当前页面</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

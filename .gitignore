@@ -1,0 +1,93 @@
+# 依赖
+node_modules/
+node_modules_backup/
+node_modules2/
+node_modules_temp/
+dist/
+dist-electron/
+pnpm-lock.yaml
+jspm_packages/
+web_modules/
+
+# 环境配置
+.env
+.env.*
+!.env.example
+
+# 日志
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# 诊断报告
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# 运行时数据
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# 编译产物
+lib-cov
+coverage
+*.lcov
+.nyc_output
+
+# 临时文件
+*.tmp
+*.temp
+*.sw?
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# OpenClaw配置
+openclaw.json
+test-config.json
+zero-cost-config.json
+.openclaw/
+
+# 密钥和敏感数据
+*.key
+*.pem
+*.crt
+*credentials*
+*secret*
+*token*
+
+# 备份文件（重要！）
+*.backup*
+*_backup*.tsx
+*.bak
+*.tgz
+*.zip
+version-history/
+
+# Vite 临时文件
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Python 相关
+*.pyc
+__pycache__/
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+
+# 其他
+*.gz
+*.tar
+*.7z
