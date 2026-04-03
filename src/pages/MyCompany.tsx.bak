@@ -1,0 +1,177 @@
+import React, { useState, useEffect, useRef } from 'react';
+
+const MyCompany: React.FC = () => {
+  const [rotationAngle, setRotationAngle] = useState(0);
+  const [selectedCardIndex, setSelectedCardIndex] = useState<number | null>(null);
+  const [isRotationPaused, setIsRotationPaused] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStartX, setDragStartX] = useState(0);
+  const [dragDistance, setDragDistance] = useState(0);
+  const [tempOffset, setTempOffset] = useState(0);
+  const animationRef = useRef<number>();
+  const carouselRef = useRef<HTMLDivElement>(null);
+
+  const currentCardIndex = Math.floor((rotationAngle + 360/14) % 360 / (360/7)) % 7;
+
+  // 自动旋转效果
+  useEffect(() => {
+    if (isRotationPaused) {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = undefined;
+      }
+      return;
+    }
+
+    let lastTime = 0;
+    const rotateSpeed = 0.1;
+    
+    const animate = (time: number) => {
+      if (!lastTime) lastTime = time;
+      const delta = time - lastTime;
+      lastTime = time;
+      
+      setRotationAngle(prev => (prev + rotateSpeed * delta) % 360);
+      
+      animationRef.current = requestAnimationFrame(animate);
+    };
+    
+    animationRef.current = requestAnimationFrame(animate);
+    
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+      }
+    };
+  }, [isRotationPaused]);
+
+  const handleCardMouseEnter = () => {
+    setIsRotationPaused(true);
+  };
+
+  const handleCardMouseLeave = () => {
+    if (!isDragging) {
+      setIsRotationPaused(false);
+    }
+  };
+
+  const handleCardClick = (index: number) => {
+    const cardAngle = (360 / 7) * index;
+    const targetRotation = (-cardAngle + 360) % 360;
+    
+    setRotationAngle(targetRotation);
+    setSelectedCardIndex(index);
+    setIsRotationPaused(true);
+    
+    setTimeout(() => {
+      if (!isDragging) {
+        setSelectedCardIndex(null);
+        setIsRotationPaused(false);
+      }
+    }, 5000);
+  };
+
+  const prevCard = () => {
+    setSelectedCardIndex(null);
+    setRotationAngle(prev => (prev - 60) % 360);
+  };
+
+  const nextCard = () => {
+    setSelectedCardIndex(null);
+    setRotationAngle(prev => (prev + 60) % 360);
+  };
+
+  return (
+    <div className="flex h-screen w-full overflow-hidden">
+      {/* Sidebar Navigation */}
+      <aside className="w-64 flex flex-col glass-panel border-r border-white/5 z-20">
+        <div className="p-6 flex items-center gap-3">
+          <div className="size-8 bg-primary rounded-lg flex items-center justify-center shadow-[0_0_15px_rgba(236,91,19,0.4)]">
+            <span className="material-symbols-outlined text-white">rocket_launch</span>
+          </div>
+          <div>
+            <h1 className="text-lg font-bold tracking-tight text-white leading-none">一人公司</h1>
+            <span className="text-[10px] text-primary uppercase tracking-widest font-semibold">ONE-PERSON PLATFORM</span>
+          </div>
+        </div>
+        <nav className="flex-1 px-4 space-y-2 mt-4">
+          <a className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all group" href="#">
+            <span className="material-symbols-outlined group-hover:text-primary">dashboard</span>
+            <span className="text-sm font-medium">控制面板</span>
+          </a>
+          <a className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all group" href="#">
+            <span className="material-symbols-outlined group-hover:text-blue-400">account_tree</span>
+            <span className="text-sm font-medium">节点管理</span>
+          </a>
+          <a className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all group" href="#">
+            <span className="material-symbols-outlined group-hover:text-purple-400">memory</span>
+            <span className="text-sm font-medium">自动化工作流</span>
+          </a>
+          <a className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all group" href="#">
+            <span className="material-symbols-outlined group-hover:text-cyan-400">monitoring</span>
+            <span className="text-sm font-medium">数据分析</span>
+          </a>
+          <div className="h-px bg-white/5 my-4"></div>
+          <a className="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary/20 border border-primary/30 text-white transition-all" href="#">
+            <span className="material-symbols-outlined text-primary">business_center</span>
+            <span className="text-sm font-medium">我的公司</span>
+          </a>
+          <a className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all group" href="#">
+            <span className="material-symbols-outlined group-hover:text-blue-400">group</span>
+            <span className="text-sm font-medium">角色市场</span>
+          </a>
+          <a className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all group" href="#">
+            <span className="material-symbols-outlined group-hover:text-emerald-400">psychology</span>
+            <span className="text-sm font-medium">技能市场</span>
+          </a>
+          <a className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-white/5 hover:text-white transition-all group" href="#">
+            <span className="material-symbols-outlined group-hover:text-purple-400">hub</span>
+            <span className="text-sm font-medium">工作流市场</span>
+          </a>
+        </nav>
+        <div className="p-4 mt-auto">
+          <div className="glass-panel rounded-xl p-4 border-white/10">
+            <div className="flex items-center gap-3">
+              <div className="size-10 rounded-full bg-gradient-to-br from-primary to-black border border-white/20 overflow-hidden">
+                <img 
+                  alt="User Profile Avatar" 
+                  className="w-full h-full object-cover" 
+                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmQAyo5vd0B846z4bzqYqroVRfsMXAhtFvoAfA7H4ar4UaoLIxDE8D7Tq1KF3DZUyJfIEGebhUdCvWZvAkADS_0bARYhzDD-tQkkFnfrIsbR2al98Yt1VwqLcE1ouaTNIz9Gmrr2TN7FQLwOGzMLzr24LinRIqtd2qdyzwcKNZ2fmmX99aBgOzNHCswFplUY6HvaG4ZEkxZmAxYznrU53zLbD3RkMJ0e_1GRVxeRFZO8IsEJMoo3sgBYJ7_LXyltF2kHtwbS_QxjiX"
+                />
+              </div>
+              <div className="flex-1 overflow-hidden">
+                <p className="text-sm font-bold text-white truncate">首席执行官</p>
+                <p className="text-xs text-slate-500 truncate">高级订阅用户</p>
+              </div>
+              <span className="material-symbols-outlined text-slate-500 text-sm">settings</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col relative">
+        <header className="h-14 flex items-center justify-between px-8 border-b border-white/5 bg-black/20 backdrop-blur-md">
+          <div className="flex items-center gap-4">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-widest">我的公司 / 团队概览</span>
+          </div>
+          <div className="flex items-center gap-6">
+            <div className="relative">
+              <span className="material-symbols-outlined text-slate-400 hover:text-white cursor-pointer transition-colors">notifications</span>
+              <span className="absolute -top-1 -right-1 size-2 bg-primary rounded-full border border-[#120a07]"></span>
+            </div>
+            <div className="flex items-center border-l border-white/10 pl-6 gap-2">
+              <button className="size-8 flex items-center justify-center rounded-lg hover:bg-white/5 text-slate-400 transition-colors">
+                <span className="material-symbols-outlined text-[18px]">minimize</span>
+              </button>
+              <button className="size-8 flex items-center justify-center rounded-lg hover:bg-white/5 text-slate-400 transition-colors">
+                <span className="material-symbols-outlined text-[18px]">check_box_outline_blank</span>
+              </button>
+              <button className="size-8 flex items-center justify-center rounded-lg hover:bg-red-500/20 hover:text-red-400 text-slate-400 transition-colors">
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-y-auto p-8 space

@@ -1,0 +1,384 @@
+[
+  {
+    "id": "wf-001",
+    "name": "AI Video Generator",
+    "description": "Automatically generates short videos from text prompts using AI models. Creates script, generates visuals, adds voiceover, and compiles final video.",
+    "shortDescription": "Create AI-generated videos from text prompts",
+    "category": ["video-generation", "content-creation", "ai-agents"],
+    "tags": ["ai", "video", "content", "automation", "runwayml", "pika"],
+    "difficulty": "intermediate",
+    "sourcePlatform": "n8n",
+    "sourceUrl": "https://n8n.io/workflows/1234",
+    "author": "n8n Community",
+    "license": "MIT",
+    "thumbnailUrl": "https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=400&h=225&fit=crop",
+    "estimatedTime": "15-30 minutes",
+    "requiredApis": [
+      {
+        "name": "OpenAI",
+        "description": "For script and voiceover generation",
+        "docsUrl": "https://platform.openai.com/docs",
+        "isOptional": false
+      },
+      {
+        "name": "RunwayML",
+        "description": "For video generation from text",
+        "docsUrl": "https://docs.runwayml.com",
+        "isOptional": false
+      },
+      {
+        "name": "ElevenLabs",
+        "description": "For realistic voiceovers",
+        "docsUrl": "https://docs.elevenlabs.io",
+        "isOptional": true
+      }
+    ],
+    "prerequisites": [
+      "Basic understanding of AI video tools",
+      "API keys for required services"
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Input text prompt",
+        "description": "User provides the video topic and style preferences",
+        "estimatedTime": "2 minutes"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Generate script",
+        "description": "AI creates a detailed video script",
+        "estimatedTime": "3 minutes"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Create visuals",
+        "description": "AI generates video clips based on script scenes",
+        "estimatedTime": "10 minutes"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Add voiceover",
+        "description": "Text-to-speech generates narration",
+        "estimatedTime": "5 minutes"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Compile video",
+        "description": "All elements are combined into final video",
+        "estimatedTime": "5 minutes"
+      }
+    ],
+    "outputs": [
+      "MP4 video file (1080p)",
+      "Transcript text file",
+      "Metadata JSON"
+    ],
+    "configuration": {
+      "apiKeys": {
+        "openai": {
+          "description": "OpenAI API key for script generation",
+          "placeholder": "sk-...",
+          "required": true
+        },
+        "runwayml": {
+          "description": "RunwayML API key for video generation",
+          "placeholder": "rk-...",
+          "required": true
+        }
+      },
+      "parameters": {
+        "topic": {
+          "type": "string",
+          "description": "Main topic of the video",
+          "default": "The Future of AI",
+          "required": true
+        },
+        "duration": {
+          "type": "number",
+          "description": "Video length in seconds",
+          "default": 60,
+          "required": false
+        },
+        "style": {
+          "type": "string",
+          "description": "Visual style preference",
+          "default": "cinematic",
+          "required": false
+        }
+      }
+    },
+    "files": {
+      "workflowDefinition": {
+        "format": "json",
+        "url": "https://raw.githubusercontent.com/n8n-io/n8n/master/workflows/video-generator.json",
+        "localPath": "workflows/video-generator.json"
+      },
+      "documentation": "https://docs.n8n.io/workflows/video-generation",
+      "exampleInputs": "https://github.com/n8n-io/n8n/examples/video-inputs.json"
+    },
+    "stats": {
+      "downloads": 12450,
+      "rating": 4.7,
+      "reviewCount": 342,
+      "lastRun": "2026-03-13T15:30:00Z"
+    },
+    "compatibility": {
+      "platforms": ["n8n", "openclaw"],
+      "dependencies": ["node-18", "ffmpeg"]
+    },
+    "createdAt": "2025-11-10T08:00:00Z",
+    "updatedAt": "2026-03-01T14:20:00Z"
+  },
+  {
+    "id": "wf-002",
+    "name": "Social Media Content Scheduler",
+    "description": "Automatically creates and schedules social media posts across multiple platforms (Twitter, LinkedIn, Instagram). Generates content, creates images, and schedules optimal posting times.",
+    "shortDescription": "Automate social media posting across platforms",
+    "category": ["social-media", "marketing", "automation"],
+    "tags": ["social-media", "scheduling", "content", "marketing", "automation"],
+    "difficulty": "beginner",
+    "sourcePlatform": "crewAI",
+    "sourceUrl": "https://github.com/crewAIInc/crewAI/examples/social-media",
+    "author": "crewAI Team",
+    "license": "MIT",
+    "thumbnailUrl": "https://images.unsplash.com/photo-1611605698335-8b1569810432?w=400&h=225&fit=crop",
+    "estimatedTime": "5-10 minutes setup",
+    "requiredApis": [
+      {
+        "name": "OpenAI",
+        "description": "For content generation",
+        "docsUrl": "https://platform.openai.com/docs",
+        "isOptional": false
+      },
+      {
+        "name": "Twitter API",
+        "description": "For posting to Twitter/X",
+        "docsUrl": "https://developer.twitter.com",
+        "isOptional": true
+      },
+      {
+        "name": "LinkedIn API",
+        "description": "For posting to LinkedIn",
+        "docsUrl": "https://docs.microsoft.com/linkedin",
+        "isOptional": true
+      }
+    ],
+    "prerequisites": [
+      "Social media accounts",
+      "API keys for target platforms"
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Content planning",
+        "description": "AI plans content calendar based on your niche",
+        "estimatedTime": "2 minutes"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Content creation",
+        "description": "Generates posts and creates relevant images",
+        "estimatedTime": "3 minutes"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Scheduling",
+        "description": "Analyzes best posting times and schedules",
+        "estimatedTime": "2 minutes"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Automated posting",
+        "description": "Posts go live at scheduled times",
+        "estimatedTime": "Ongoing"
+      }
+    ],
+    "outputs": [
+      "Scheduled social media posts",
+      "Content calendar",
+      "Performance analytics"
+    ],
+    "configuration": {
+      "apiKeys": {
+        "openai": {
+          "description": "OpenAI API key for content generation",
+          "placeholder": "sk-...",
+          "required": true
+        }
+      },
+      "parameters": {
+        "niche": {
+          "type": "string",
+          "description": "Your business or content niche",
+          "default": "Technology",
+          "required": true
+        },
+        "platforms": {
+          "type": "string",
+          "description": "Comma-separated platforms (twitter,linkedin,instagram)",
+          "default": "twitter,linkedin",
+          "required": true
+        },
+        "postsPerDay": {
+          "type": "number",
+          "description": "Number of posts per day",
+          "default": 2,
+          "required": false
+        }
+      }
+    },
+    "files": {
+      "workflowDefinition": {
+        "format": "json",
+        "url": "https://raw.githubusercontent.com/crewAIInc/crewAI/main/examples/social_media_crew.json",
+        "localPath": "workflows/social-media-crew.json"
+      },
+      "documentation": "https://docs.crewai.com/examples/social-media",
+      "exampleInputs": "https://github.com/crewAIInc/crewAI/examples/social-media-inputs.json"
+    },
+    "stats": {
+      "downloads": 8920,
+      "rating": 4.5,
+      "reviewCount": 215,
+      "lastRun": "2026-03-12T09:15:00Z"
+    },
+    "compatibility": {
+      "platforms": ["crewai", "openclaw"],
+      "dependencies": ["python-3.10", "crewai"]
+    },
+    "createdAt": "2025-12-05T10:00:00Z",
+    "updatedAt": "2026-02-28T11:30:00Z"
+  },
+  {
+    "id": "wf-003",
+    "name": "E-commerce Product Lister",
+    "description": "Automatically lists products on e-commerce platforms (Shopify, Etsy, Amazon). Generates product descriptions, creates images, optimizes pricing, and manages inventory.",
+    "shortDescription": "Automate product listing across e-commerce platforms",
+    "category": ["ecommerce", "automation", "marketing"],
+    "tags": ["ecommerce", "shopify", "etsy", "amazon", "product-listing"],
+    "difficulty": "intermediate",
+    "sourcePlatform": "n8n",
+    "sourceUrl": "https://n8n.io/workflows/5678",
+    "author": "E-commerce Automation Community",
+    "license": "MIT",
+    "thumbnailUrl": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=225&fit=crop",
+    "estimatedTime": "10-20 minutes per product",
+    "requiredApis": [
+      {
+        "name": "OpenAI",
+        "description": "For product description generation",
+        "docsUrl": "https://platform.openai.com/docs",
+        "isOptional": false
+      },
+      {
+        "name": "Shopify API",
+        "description": "For Shopify integration",
+        "docsUrl": "https://shopify.dev/docs/api",
+        "isOptional": false
+      },
+      {
+        "name": "Stable Diffusion API",
+        "description": "For product image generation",
+        "docsUrl": "https://stability.ai/docs",
+        "isOptional": true
+      }
+    ],
+    "prerequisites": [
+      "E-commerce store accounts",
+      "Product information spreadsheet"
+    ],
+    "steps": [
+      {
+        "stepNumber": 1,
+        "title": "Product data input",
+        "description": "Upload product information (name, price, category)",
+        "estimatedTime": "2 minutes"
+      },
+      {
+        "stepNumber": 2,
+        "title": "Description generation",
+        "description": "AI creates compelling product descriptions",
+        "estimatedTime": "3 minutes"
+      },
+      {
+        "stepNumber": 3,
+        "title": "Image creation",
+        "description": "Generates or enhances product images",
+        "estimatedTime": "5 minutes"
+      },
+      {
+        "stepNumber": 4,
+        "title": "Platform optimization",
+        "description": "Optimizes listing for each platform's requirements",
+        "estimatedTime": "3 minutes"
+      },
+      {
+        "stepNumber": 5,
+        "title": "Listing publication",
+        "description": "Publishes to selected e-commerce platforms",
+        "estimatedTime": "5 minutes"
+      }
+    ],
+    "outputs": [
+      "Listed products on target platforms",
+      "Product data export",
+      "Inventory tracking spreadsheet"
+    ],
+    "configuration": {
+      "apiKeys": {
+        "openai": {
+          "description": "OpenAI API key for product descriptions",
+          "placeholder": "sk-...",
+          "required": true
+        },
+        "shopify": {
+          "description": "Shopify API credentials",
+          "placeholder": "shpat_...",
+          "required": true
+        }
+      },
+      "parameters": {
+        "platform": {
+          "type": "string",
+          "description": "Target platform (shopify, etsy, amazon)",
+          "default": "shopify",
+          "required": true
+        },
+        "productCategory": {
+          "type": "string",
+          "description": "Product category for SEO optimization",
+          "default": "Home & Garden",
+          "required": true
+        },
+        "autoPrice": {
+          "type": "boolean",
+          "description": "Automatically calculate optimal pricing",
+          "default": true,
+          "required": false
+        }
+      }
+    },
+    "files": {
+      "workflowDefinition": {
+        "format": "json",
+        "url": "https://raw.githubusercontent.com/n8n-io/n8n/master/workflows/ecommerce-lister.json",
+        "localPath": "workflows/ecommerce-lister.json"
+      },
+      "documentation": "https://docs.n8n.io/workflows/ecommerce",
+      "exampleInputs": "https://github.com/n8n-io/n8n/examples/ecommerce-products.csv"
+    },
+    "stats": {
+      "downloads": 7560,
+      "rating": 4.6,
+      "reviewCount": 189,
+      "lastRun": "2026-03-11T14:45:00Z"
+    },
+    "compatibility": {
+      "platforms": ["n8n", "openclaw"],
+      "dependencies": ["node-18", "shopify-api"]
+    },
+    "createdAt": "2025-10-15T09:00:00Z",
+    "updatedAt": "2026-02-20T16:10:00Z"
+  }
+]

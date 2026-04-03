@@ -1,0 +1,337 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+  }
+}
+
+/* Deep purple nebula animations (based on ltdhk.html design) */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+
+@keyframes particle-float {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-100px) translateX(20px); opacity: 0; }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+/* 闪烁光标动画（用于虚拟电脑输入框） */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: blink 1s infinite;
+  width: 8px;
+  height: 1.2em;
+  background-color: #ffb599;
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+/* 桌面背景（虚拟电脑专用） */
+.desktop-bg {
+  background-image: linear-gradient(rgba(26, 17, 14, 0.4), rgba(26, 17, 14, 0.4)), url(https://lh3.googleusercontent.com/aida-public/AB6AXuB5A7tOiM8h8lNhp9YVA01JNkIT_UiCU4fFjyPHnM14S-T-MakAiUAKpd19sGL2er6rndM4LbfqGX3_nM0lhrHjnXOM0rLtmCq2zScW_XSIeOxMQSZz1ye0xbfSjZt3klknAY26QjbCLhnCD8Q5FczRbXvvaIErgGBmc-uuuOEHA_DcwSODERICy4NMAauLh0g3gsfEl2T2qGWWDotFarHmiTRURBNpMreh6NuKF2KkD_FnfQLQUGIBIJjSx6RI22OuaV_9rLuBgQ);
+  background-size: cover;
+  background-position: center;
+}
+
+/* 呼吸动画（用于 FAB 按钮） */
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 10px #ec5b13, 0 0 20px rgba(236, 91, 19, 0.4); transform: scale(1); }
+  50% { box-shadow: 0 0 25px #ec5b13, 0 0 40px rgba(236, 91, 19, 0.6); transform: scale(1.05); }
+}
+.animate-breathe {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+/* 隐藏滚动条（用于某些组件） */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 自定义滚动条样式（全局使用 .custom-scrollbar 类） */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 10px !important;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(236, 91, 19, 0.8) !important;
+  border-radius: 10px !important;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(236, 91, 19, 1) !important;
+}
+/* 星尘背景（用于工作流市场等页面） */
+.starfield {
+  background-image: 
+    radial-gradient(1px 1px at 20px 30px, #f1dfd8 100%, transparent),
+    radial-gradient(1px 1px at 40px 70px, #ffb599 100%, transparent),
+    radial-gradient(2px 2px at 90px 40px, #00f1fe 100%, transparent);
+  background-size: 200px 200px;
+}
+
+/* 网格背景（用于工作流市场等页面） */
+.grid-overlay {
+  background-image: linear-gradient(to right, rgba(90, 65, 56, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(90, 65, 56, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Custom utility classes (updated for deep purple design) */
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+.animate-gradient-shift {
+  background-size: 200% 200%;
+  animation: gradient-shift 8s ease infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.glass-effect {
+  backdrop-filter: blur(20px);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.strong-glass {
+  backdrop-filter: blur(30px);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.8) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.neon-border {
+  position: relative;
+}
+
+.neon-border::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(45deg, #ec5b13, #ff8c42, #ff6b35, #ff914d, #ffaa80);
+  border-radius: inherit;
+  z-index: -1;
+  animation: gradient-shift 3s linear infinite;
+  filter: blur(8px);
+  opacity: 0.7;
+}
+
+/* Enhanced galaxy effects */
+.galaxy-bg {
+  background: linear-gradient(135deg, 
+    #0f172a 0%, 
+    #1e1b4b 25%, 
+    #4c1d95 50%, 
+    #7c3aed 75%, 
+    #c026d3 100%
+  );
+  background-size: 200% 200%;
+  animation: gradient-shift 15s ease infinite;
+}
+
+.hover-lift {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+}
+
+.hover-lift:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Galaxy card effects */
+.galaxy-card {
+  background: linear-gradient(145deg, rgba(30, 27, 75, 0.7), rgba(76, 29, 149, 0.5));
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.galaxy-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    transparent, 
+    rgba(168, 85, 247, 0.1), 
+    transparent 30%
+  );
+  animation: rotate 10s linear infinite;
+}
+
+@keyframes rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* OpenClaw UI Glassmorphism Effects (from user design) */
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+}
+
+.neon-glow-blue {
+  box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+}
+
+.neon-glow-purple {
+  box-shadow: 0 0 20px rgba(188, 19, 254, 0.2);
+}
+
+.neon-glow-green {
+  box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
+}
+
+/* Custom scrollbar for terminal-like logs */
+.terminal-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.terminal-scroll::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.2);
+}
+.terminal-scroll::-webkit-scrollbar-thumb {
+  background: #ec5b13;
+  border-radius: 10px;
+}
+
+/* User design file classes from ltdhk.html (chat dialog) */
+.glass-panel {
+  background: rgba(34, 22, 16, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(236, 91, 19, 0.2);
+}
+
+.glass-input {
+  background: rgba(34, 22, 16, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(236, 91, 19, 0.3);
+}
+
+.neon-glow {
+  box-shadow: 0 0 10px rgba(236, 91, 19, 0.5);
+}
+
+.bg-nebula {
+  background-color: #120a07;
+  background-image: 
+    radial-gradient(circle at 20% 30%, rgba(76, 29, 149, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(30, 58, 138, 0.15) 0%, transparent 50%);
+  background-attachment: fixed;
+}
+
+/* 新增：虚拟电脑所需样式 */
+.bg-surface-container-lowest {
+  background-color: #140c09;
+}
+.bg-surface-container-low {
+  background-color: #231916;
+}
+.bg-surface-container {
+  background-color: #271d1a;
+}
+.bg-surface-container-highest {
+  background-color: #3d322e;
+}
+.text-on-surface {
+  color: #f1dfd8;
+}
+.text-on-surface-variant {
+  color: #e2bfb3;
+}
+.text-secondary-container {
+  color: #00f1fe;
+}
+.border-outline-variant {
+  border-color: #5a4138;
+}
+
+/* 确保全局基础色和滚动条平滑 */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #120a07;
+  color: #f1dfd8;
+}
+/* 全局强制橙色滚动条（适用于所有滚动区域） */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(236, 91, 19, 0.8);
+  border-radius: 10px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(236, 91, 19, 1);
+}

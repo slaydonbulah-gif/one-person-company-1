@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>OpenClaw - 自动化工作流</title>
+<!-- BEGIN: Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- END: Tailwind CSS CDN -->
+<!-- BEGIN: Tailwind Configuration -->
+<script>tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Public Sans', 'sans-serif'],
+          },
+          colors: {
+            space: {
+              950: '#120a07', 
+              900: '#1a0e0a',
+              800: '#25150e',
+            },
+            primary: {
+              DEFAULT: '#ec5b13',
+              dark: '#cc4d0f',
+            },
+            neon: {
+              blue: '#00f2ff',
+              purple: '#bc13fe',
+              green: '#39ff14',
+            }
+          },
+          backgroundImage: {
+            'glass-gradient': 'linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%)',
+          }
+        }
+      }
+    }</script>
+<!-- END: Tailwind Configuration -->
+<!-- BEGIN: Custom Glassmorphism Styles -->
+<style data-purpose="glassmorphism-effects">.glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    }
+    
+    .neon-glow-blue {
+      box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(236, 91, 19, 0.3);
+      border-radius: 10px;
+    }
+
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .animate-pulse-slow {
+      animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }</style>
+<!-- END: Custom Glassmorphism Styles -->
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/></head>
+<body class="bg-space-950 text-slate-200 min-h-screen font-sans selection:bg-primary selection:text-white">
+<!-- BEGIN: Layout Container -->
+<div class="flex h-screen overflow-hidden">
+<!-- BEGIN: Sidebar Navigation -->
+<!-- END: Sidebar Navigation -->
+<!-- BEGIN: Main Content Area -->
+<main class="flex-1 overflow-y-auto custom-scrollbar relative bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]">
+<!-- Top Header -->
+<header class="sticky top-0 z-10 glass-card border-t-0 border-x-0 px-8 flex justify-between items-center py-2" data-purpose="page-header">
+<div>
+<h2 class="text-2xl font-bold tracking-tight">自动化工作流</h2>
+<p class="text-slate-400 text-sm mt-1">管理、监控并优化您的分布式自动化脚本</p>
+</div>
+<button class="bg-primary hover:bg-primary-dark text-white font-semibold py-2.5 px-6 rounded-xl flex items-center gap-2 transition-all transform hover:scale-105 active:scale-95 shadow-lg shadow-primary/20">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+          创建新工作流
+        </button>
+</header>
+<div class="p-8 space-y-8">
+<!-- BEGIN: Real-time Execution Status -->
+<section data-purpose="execution-status">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-semibold flex items-center gap-2">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-neon-green opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-neon-green"></span>
+</span>
+              正在运行的脚本
+            </h3>
+<span class="text-xs text-slate-500 font-mono">2 个活跃中 / 12 个待处理</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Active Task 1 -->
+<div class="glass-card p-5 rounded-2xl border-l-4 border-l-neon-blue relative overflow-hidden">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-bold text-slate-100">分布式网页抓取引擎</h4>
+<p class="text-xs text-slate-400">ID: workflow-v2-001</p>
+</div>
+<span class="text-neon-blue font-mono text-xs">84%</span>
+</div>
+<div class="w-full bg-slate-800 rounded-full h-1.5 mb-2 overflow-hidden">
+<div class="bg-gradient-to-r from-neon-blue to-neon-purple h-full rounded-full" style="width: 84%"></div>
+</div>
+<div class="flex justify-between items-center mt-4">
+<div class="flex gap-2 text-[10px] text-slate-500 uppercase tracking-widest">
+<span>线程: 64</span>
+<span>吞吐: 1.2k req/s</span>
+</div>
+<button class="text-red-400 hover:text-red-300 text-xs flex items-center gap-1 transition-colors">
+<svg class="w-4 h-4" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" fill-rule="evenodd"></path></svg>
+                  终止
+                </button>
+</div>
+</div>
+<!-- Active Task 2 -->
+<div class="glass-card p-5 rounded-2xl border-l-4 border-l-neon-purple relative overflow-hidden">
+<div class="flex justify-between items-start mb-4">
+<div>
+<h4 class="font-bold text-slate-100">社交媒体自动分析</h4>
+<p class="text-xs text-slate-400">ID: task-social-99</p>
+</div>
+<span class="text-neon-purple font-mono text-xs">32%</span>
+</div>
+<div class="w-full bg-slate-800 rounded-full h-1.5 mb-2 overflow-hidden">
+<div class="bg-gradient-to-r from-neon-purple to-pink-500 h-full rounded-full" style="width: 32%"></div>
+</div>
+<div class="flex justify-between items-center mt-4">
+<div class="flex gap-2 text-[10px] text-slate-500 uppercase tracking-widest">
+<span>模型: GPT-4o</span>
+<span>负载: 45%</span>
+</div>
+<button class="text-red-400 hover:text-red-300 text-xs flex items-center gap-1 transition-colors">
+<svg class="w-4 h-4" fill="currentColor" viewbox="0 0 20 20"><path clip-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" fill-rule="evenodd"></path></svg>
+                  终止
+                </button>
+</div>
+</div>
+</div>
+</section>
+<!-- END: Real-time Execution Status -->
+<!-- BEGIN: Workflow List & Tabs -->
+<section data-purpose="workflow-canvas">
+<div class="flex items-center gap-6 border-b border-white/10 mb-6"><button class="pb-4 border-b-2 border-primary text-primary font-bold px-2">定时任务 (8)</button>
+<button class="pb-4 border-b-2 border-transparent text-slate-500 hover:text-slate-300 transition-colors px-2">执行历史</button>
+<button class="pb-4 border-b-2 border-transparent text-slate-500 hover:text-slate-300 transition-colors px-2">脚本控制</button></div>
+<!-- Workflow Grid -->
+<div class="grid grid-cols-1 gap-4" data-purpose="scheduled-tasks">
+<!-- Task Item 1 -->
+<div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center gap-6 hover:bg-white/5 transition-all group cursor-pointer">
+<div class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-neon-blue group-hover:scale-110 transition-transform">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-3">
+<h5 class="font-bold text-lg">每日财务报表生成</h5>
+<span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-tighter">已启用</span>
+</div>
+<p class="text-sm text-slate-400 mt-1 italic">"CRON: 0 0 * * *" - 每天午夜从 Stripe 提取数据并发送邮件</p>
+</div>
+<div class="flex items-center gap-8 px-4 border-x border-white/5 hidden lg:flex">
+<div class="text-center">
+<p class="text-xs text-slate-500 mb-1 uppercase">上次运行</p>
+<p class="font-mono text-sm">3小时前</p>
+</div>
+<div class="text-center">
+<p class="text-xs text-slate-500 mb-1 uppercase">成功率</p>
+<p class="font-mono text-sm text-neon-green">100%</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-all"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<button class="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-all"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<button class="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-all"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+</div>
+</div>
+<!-- Task Item 2 -->
+<div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center gap-6 hover:bg-white/5 transition-all group cursor-pointer">
+<div class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-neon-purple group-hover:scale-110 transition-transform">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<div class="flex-1">
+<div class="flex items-center gap-3">
+<h5 class="font-bold text-lg">系统日志备份与清理</h5>
+<span class="px-2 py-0.5 rounded text-[10px] bg-slate-700 text-slate-400 border border-white/5 uppercase tracking-tighter">暂停</span>
+</div>
+<p class="text-sm text-slate-400 mt-1 italic">"CRON: 0 2 * * 0" - 每周日凌晨清理冗余数据</p>
+</div>
+<div class="flex items-center gap-8 px-4 border-x border-white/5 hidden lg:flex">
+<div class="text-center">
+<p class="text-xs text-slate-500 mb-1 uppercase">上次运行</p>
+<p class="font-mono text-sm">4天前</p>
+</div>
+<div class="text-center">
+<p class="text-xs text-slate-500 mb-1 uppercase">成功率</p>
+<p class="font-mono text-sm text-amber-400">92%</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-all"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<button class="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-all"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+<button class="p-2 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white transition-all"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+</div>
+</div>
+<!-- Task Item 3 -->
+<div class="glass-card p-6 rounded-2xl flex flex-col md:flex-row md:items-center gap-6 hover:bg-white/5 transition-all group cursor-pointer border-dashed border-white/20">
+<div class="w-12 h-12 rounded-xl bg-slate-900 border border-white/5 flex items-center justify-center text-slate-600">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+<div class="flex-1">
+<h5 class="font-bold text-lg text-slate-500">添加新的定时任务</h5>
+<p class="text-sm text-slate-600 mt-1">点击定义新的触发器、逻辑和输出动作</p>
+</div>
+<div class="hidden lg:block w-32 h-2 bg-slate-900 rounded-full"></div>
+</div>
+</div>
+</section>
+<!-- END: Workflow List & Tabs -->
+<!-- BEGIN: Execution History Summary -->
+<section data-purpose="execution-history">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-lg font-semibold">执行历史</h3>
+<a class="text-xs hover:underline text-primary" href="#">查看全部日志 →</a>
+</div>
+<div class="glass-card rounded-2xl overflow-hidden">
+<table class="w-full text-left text-sm">
+<thead class="bg-white/5 text-slate-400 uppercase text-[10px] tracking-widest">
+<tr>
+<th class="px-6 py-4">时间</th>
+<th class="px-6 py-4">工作流名称</th>
+<th class="px-6 py-4">状态</th>
+<th class="px-6 py-4">时长</th>
+<th class="px-6 py-4">结果</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-white/5">
+<tr class="hover:bg-white/5 transition-colors">
+<td class="px-6 py-4 font-mono">10:45:22</td>
+<td class="px-6 py-4">价格监控网格</td>
+<td class="px-6 py-4"><span class="text-primary font-medium">成功</span></td>
+<td class="px-6 py-4">12s</td>
+<td class="px-6 py-4 text-slate-500">已更新 42 个 SKU</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors">
+<td class="px-6 py-4 font-mono">10:30:00</td>
+<td class="px-6 py-4">Twitter 关键词监听</td>
+<td class="px-6 py-4"><span class="text-primary font-medium">成功</span></td>
+<td class="px-6 py-4">持续中</td>
+<td class="px-6 py-4 text-slate-500">同步至数据库</td>
+</tr>
+<tr class="hover:bg-white/5 transition-colors">
+<td class="px-6 py-4 font-mono">09:15:10</td>
+<td class="px-6 py-4">自动发票 PDF 转换</td>
+<td class="px-6 py-4"><span class="text-red-400">失败</span></td>
+<td class="px-6 py-4">2s</td>
+<td class="px-6 py-4 text-red-500/70 italic">Timeout: CDN unreachable</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- END: Execution History Summary -->
+</div>
+<!-- Decorative background elements -->
+<div class="fixed -bottom-24 -right-24 w-[600px] h-[600px] bg-neon-purple/10 blur-[120px] -z-10 rounded-full"></div>
+<div class="fixed -top-24 -left-24 w-[600px] h-[600px] bg-neon-blue/10 blur-[120px] -z-10 rounded-full"></div>
+</main>
+<!-- END: Main Content Area -->
+</div>
+<!-- END: Layout Container -->
+<!-- BEGIN: Logic Scripts -->
+<script data-purpose="ui-interactivity">
+    // Simplified UI interactivity for prototyping
+    document.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        // Simple visual feedback for interaction
+        const circle = document.createElement('span');
+        const x = e.clientX - btn.offsetLeft;
+        const y = e.clientY - btn.offsetTop;
+        
+        circle.style.left = x + 'px';
+        circle.style.top = y + 'px';
+        circle.classList.add('ripple');
+        // Ripple CSS would be needed here for full effect
+      });
+    });
+  </script>
+<!-- END: Logic Scripts -->
+</body></html>

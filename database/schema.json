@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-03-14T01:15:00Z",
+  "statistics": {
+    "workflowTemplates": 0,
+    "skills": 0,
+    "categories": 0,
+    "sources": 0
+  },
+  "workflowCategories": [
+    "video-generation",
+    "social-media",
+    "ecommerce",
+    "content-creation",
+    "data-analysis",
+    "automation",
+    "ai-agents",
+    "marketing",
+    "customer-support",
+    "development",
+    "devops",
+    "other"
+  ],
+  "skillCategories": [
+    "search",
+    "document",
+    "automation",
+    "communication",
+    "development",
+    "security",
+    "memory",
+    "monitoring",
+    "productivity",
+    "other"
+  ],
+  "sourcePlatforms": {
+    "n8n": "https://n8n.io/workflows/",
+    "crewai": "https://github.com/crewAIInc/crewAI",
+    "dify": "https://github.com/langgenius/dify",
+    "zapier": "https://zapier.com/app/explore",
+    "make": "https://www.make.com/en/templates",
+    "openclaw": "OpenClaw built-in skills",
+    "clawhub": "ClawHub community skills",
+    "github": "GitHub open-source workflows"
+  }
+}

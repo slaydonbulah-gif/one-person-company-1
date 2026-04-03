@@ -1,0 +1,30 @@
+# 依赖
+node_modules/
+resources/openclaw/node_modules/
+resources/openclaw/dist/
+
+# 大文件（超过 50MB）
+resources/node-runtime/node.exe
+
+# 可能包含敏感信息的目录
+memory/
+backup_*/
+*.log
+.env
+*secret*
+*token*
+*.key
+*.pem
+
+# 临时文件
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+
+# 构建产物
+dist/
+dist-electron/
+
+# 其他
+*.md.bak

@@ -1,0 +1,195 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Skill Template",
+  "description": "An OpenClaw/ClawX skill that can be installed",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique identifier for the skill"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name of the skill"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of what the skill does"
+    },
+    "shortDescription": {
+      "type": "string",
+      "description": "Brief summary for listing views"
+    },
+    "category": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Categories this skill belongs to"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Search tags for filtering"
+    },
+    "source": {
+      "type": "string",
+      "enum": ["openclaw-builtin", "clawhub", "github", "community", "custom"],
+      "description": "Source of the skill"
+    },
+    "sourceUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to skill source (GitHub, ClawHub, etc.)"
+    },
+    "author": {
+      "type": "string",
+      "description": "Skill author or maintainer"
+    },
+    "license": {
+      "type": "string",
+      "description": "License information (MIT, Apache-2.0, etc.)"
+    },
+    "version": {
+      "type": "string",
+      "description": "Current version of the skill"
+    },
+    "compatibility": {
+      "type": "object",
+      "properties": {
+        "openclawVersion": {
+          "type": "string",
+          "description": "Required OpenClaw version"
+        },
+        "clawxVersion": {
+          "type": "string",
+          "description": "Required ClawX version"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other skills or packages required"
+        },
+        "os": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["windows", "macos", "linux"]
+          },
+          "description": "Supported operating systems"
+        }
+      }
+    },
+    "installation": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": ["clawhub", "git", "manual", "openclaw-cli"],
+          "description": "How to install this skill"
+        },
+        "command": {
+          "type": "string",
+          "description": "Installation command"
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Detailed installation instructions"
+        },
+        "estimatedTime": {
+          "type": "string",
+          "description": "Estimated installation time"
+        }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "description": "Configuration required for this skill",
+      "properties": {
+        "apiKeys": {
+          "type": "object",
+          "description": "API key configuration",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "description": { "type": "string" },
+              "placeholder": { "type": "string" },
+              "required": { "type": "boolean" }
+            }
+          }
+        },
+        "settings": {
+          "type": "object",
+          "description": "Other configuration settings",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["string", "number", "boolean", "select"] },
+              "description": { "type": "string" },
+              "default": { "type": ["string", "number", "boolean"] },
+              "options": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "command": { "type": "string" }
+            }
+          }
+        },
+        "documentationUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "thumbnailUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "URL to thumbnail image"
+    },
+    "screenshots": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "URLs to screenshot images"
+    },
+    "stats": {
+      "type": "object",
+      "properties": {
+        "downloads": { "type": "integer", "minimum": 0 },
+        "rating": { "type": "number", "minimum": 0, "maximum": 5 },
+        "reviewCount": { "type": "integer", "minimum": 0 },
+        "activeUsers": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": ["id", "name", "description", "category", "source"]
+}

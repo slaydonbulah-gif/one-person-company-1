@@ -1,0 +1,304 @@
+[
+  {
+    "id": "skill-001",
+    "name": "find-skills",
+    "description": "Helps users discover and install agent skills. Searches skill repositories and provides installation guidance.",
+    "shortDescription": "Discover and install OpenClaw skills",
+    "category": ["search", "productivity", "development"],
+    "tags": ["discovery", "installation", "skills", "marketplace"],
+    "source": "openclaw-builtin",
+    "sourceUrl": "https://github.com/openclaw/openclaw/tree/main/skills/find-skills",
+    "author": "OpenClaw Team",
+    "license": "MIT",
+    "version": "0.1.0",
+    "compatibility": {
+      "openclawVersion": ">=0.8.0",
+      "clawxVersion": ">=1.0.0",
+      "dependencies": [],
+      "os": ["windows", "macos", "linux"]
+    },
+    "installation": {
+      "method": "openclaw-cli",
+      "command": "openclaw skills install find-skills",
+      "instructions": "Already installed by default in OpenClaw",
+      "estimatedTime": "1 minute"
+    },
+    "configuration": {
+      "apiKeys": {},
+      "settings": {
+        "searchProvider": {
+          "type": "select",
+          "description": "Which skill repository to search",
+          "default": "clawhub",
+          "options": ["clawhub", "github", "all"]
+        },
+        "autoUpdate": {
+          "type": "boolean",
+          "description": "Automatically check for skill updates",
+          "default": true
+        }
+      }
+    },
+    "usage": {
+      "examples": [
+        {
+          "title": "Find skills for web scraping",
+          "description": "Search for skills that can help with web scraping tasks",
+          "command": "find skills for web scraping"
+        },
+        {
+          "title": "Install a specific skill",
+          "description": "Get installation instructions for a skill",
+          "command": "how to install qmd skill"
+        }
+      ],
+      "documentationUrl": "https://docs.openclaw.ai/skills/find-skills"
+    },
+    "thumbnailUrl": "https://img.icons8.com/color/96/000000/search.png",
+    "screenshots": [
+      "https://raw.githubusercontent.com/openclaw/openclaw/main/skills/find-skills/screenshot1.png"
+    ],
+    "stats": {
+      "downloads": 15000,
+      "rating": 4.8,
+      "reviewCount": 450,
+      "activeUsers": 12000
+    },
+    "createdAt": "2025-08-10T00:00:00Z",
+    "updatedAt": "2026-02-15T10:00:00Z"
+  },
+  {
+    "id": "skill-002",
+    "name": "qmd",
+    "description": "Local search/indexing CLI with BM25 + vectors + rerank. Enables semantic search across local documents and files.",
+    "shortDescription": "Local semantic search and indexing",
+    "category": ["search", "document", "productivity"],
+    "tags": ["search", "semantic", "indexing", "vectors", "rerank"],
+    "source": "openclaw-builtin",
+    "sourceUrl": "https://github.com/openclaw/openclaw/tree/main/skills/qmd",
+    "author": "OpenClaw Team",
+    "license": "MIT",
+    "version": "1.0.0",
+    "compatibility": {
+      "openclawVersion": ">=0.8.0",
+      "clawxVersion": ">=1.0.0",
+      "dependencies": ["python-3.9"],
+      "os": ["windows", "macos", "linux"]
+    },
+    "installation": {
+      "method": "openclaw-cli",
+      "command": "openclaw skills install qmd",
+      "instructions": "Install via OpenClaw skills command. Requires Python 3.9+.",
+      "estimatedTime": "5 minutes"
+    },
+    "configuration": {
+      "apiKeys": {
+        "openai": {
+          "description": "OpenAI API key for embeddings (optional)",
+          "placeholder": "sk-...",
+          "required": false
+        }
+      },
+      "settings": {
+        "indexPath": {
+          "type": "string",
+          "description": "Path to store search indexes",
+          "default": "~/.openclaw/qmd-index"
+        },
+        "chunkSize": {
+          "type": "number",
+          "description": "Document chunk size for indexing",
+          "default": 1000
+        },
+        "useGPU": {
+          "type": "boolean",
+          "description": "Use GPU acceleration if available",
+          "default": false
+        }
+      }
+    },
+    "usage": {
+      "examples": [
+        {
+          "title": "Index a directory",
+          "description": "Create search index for a folder",
+          "command": "qmd index ~/Documents"
+        },
+        {
+          "title": "Search for information",
+          "description": "Semantically search indexed documents",
+          "command": "qmd search 'project requirements'"
+        }
+      ],
+      "documentationUrl": "https://docs.openclaw.ai/skills/qmd"
+    },
+    "thumbnailUrl": "https://img.icons8.com/color/96/000000/search-folder.png",
+    "screenshots": [
+      "https://raw.githubusercontent.com/openclaw/openclaw/main/skills/qmd/screenshot1.png"
+    ],
+    "stats": {
+      "downloads": 8900,
+      "rating": 4.6,
+      "reviewCount": 320,
+      "activeUsers": 7500
+    },
+    "createdAt": "2025-09-15T00:00:00Z",
+    "updatedAt": "2026-01-20T14:30:00Z"
+  },
+  {
+    "id": "skill-003",
+    "name": "tavily-search",
+    "description": "AI-optimized web search via Tavily API. Returns concise, relevant results for AI agents with source citations.",
+    "shortDescription": "AI-optimized web search for agents",
+    "category": ["search", "automation", "productivity"],
+    "tags": ["search", "web", "research", "tavily", "ai-optimized"],
+    "source": "clawhub",
+    "sourceUrl": "https://clawhub.com/skills/tavily-search",
+    "author": "Community Contributor",
+    "license": "MIT",
+    "version": "1.0.0",
+    "compatibility": {
+      "openclawVersion": ">=0.8.0",
+      "clawxVersion": ">=1.0.0",
+      "dependencies": [],
+      "os": ["windows", "macos", "linux"]
+    },
+    "installation": {
+      "method": "clawhub",
+      "command": "clawhub install tavily-search",
+      "instructions": "Install from ClawHub community repository",
+      "estimatedTime": "2 minutes"
+    },
+    "configuration": {
+      "apiKeys": {
+        "tavily": {
+          "description": "Tavily API key for web search",
+          "placeholder": "tvly-...",
+          "required": true
+        }
+      },
+      "settings": {
+        "searchDepth": {
+          "type": "select",
+          "description": "Search depth level",
+          "default": "basic",
+          "options": ["basic", "advanced", "deep"]
+        },
+        "includeDomains": {
+          "type": "string",
+          "description": "Comma-separated domains to include",
+          "default": ""
+        },
+        "excludeDomains": {
+          "type": "string",
+          "description": "Comma-separated domains to exclude",
+          "default": ""
+        }
+      }
+    },
+    "usage": {
+      "examples": [
+        {
+          "title": "Web research",
+          "description": "Search for current information on a topic",
+          "command": "search for latest AI developments"
+        },
+        {
+          "title": "Competitor analysis",
+          "description": "Research competitor products and services",
+          "command": "find information about competitor XYZ"
+        }
+      ],
+      "documentationUrl": "https://docs.tavily.com"
+    },
+    "thumbnailUrl": "https://img.icons8.com/color/96/000000/google-web-search.png",
+    "screenshots": [
+      "https://raw.githubusercontent.com/community/skills/main/tavily-search/screenshot1.png"
+    ],
+    "stats": {
+      "downloads": 6700,
+      "rating": 4.7,
+      "reviewCount": 210,
+      "activeUsers": 5500
+    },
+    "createdAt": "2025-11-05T00:00:00Z",
+    "updatedAt": "2026-02-10T09:15:00Z"
+  },
+  {
+    "id": "skill-004",
+    "name": "memory-manager",
+    "description": "Local memory management for agents. Compression detection, auto-snapshots, and semantic search. Prevents context loss and optimizes memory usage.",
+    "shortDescription": "Intelligent memory management for AI agents",
+    "category": ["memory", "productivity", "development"],
+    "tags": ["memory", "compression", "snapshots", "semantic-search"],
+    "source": "openclaw-builtin",
+    "sourceUrl": "https://github.com/openclaw/openclaw/tree/main/skills/memory-manager",
+    "author": "OpenClaw Team",
+    "license": "MIT",
+    "version": "1.0.0",
+    "compatibility": {
+      "openclawVersion": ">=0.9.0",
+      "clawxVersion": ">=1.0.0",
+      "dependencies": ["qmd"],
+      "os": ["windows", "macos", "linux"]
+    },
+    "installation": {
+      "method": "openclaw-cli",
+      "command": "openclaw skills install memory-manager",
+      "instructions": "Install via OpenClaw CLI. Requires qmd skill for semantic search.",
+      "estimatedTime": "3 minutes"
+    },
+    "configuration": {
+      "apiKeys": {},
+      "settings": {
+        "compressionThreshold": {
+          "type": "number",
+          "description": "Token threshold for compression warning",
+          "default": 8000
+        },
+        "autoSnapshotInterval": {
+          "type": "number",
+          "description": "Auto-snapshot interval in minutes (0 to disable)",
+          "default": 30
+        },
+        "maxMemoryFiles": {
+          "type": "number",
+          "description": "Maximum number of memory files to keep",
+          "default": 100
+        }
+      }
+    },
+    "usage": {
+      "examples": [
+        {
+          "title": "Check memory usage",
+          "description": "View current memory consumption and compression risk",
+          "command": "check memory status"
+        },
+        {
+          "title": "Create snapshot",
+          "description": "Save current context to memory snapshot",
+          "command": "save memory snapshot"
+        },
+        {
+          "title": "Search memories",
+          "description": "Search through past conversations and memories",
+          "command": "search memories about project X"
+        }
+      ],
+      "documentationUrl": "https://docs.openclaw.ai/skills/memory-manager"
+    },
+    "thumbnailUrl": "https://img.icons8.com/color/96/000000/memory-slot.png",
+    "screenshots": [
+      "https://raw.githubusercontent.com/openclaw/openclaw/main/skills/memory-manager/screenshot1.png"
+    ],
+    "stats": {
+      "downloads": 5200,
+      "rating": 4.9,
+      "reviewCount": 180,
+      "activeUsers": 4800
+    },
+    "createdAt": "2025-10-20T00:00:00Z",
+    "updatedAt": "2026-01-25T11:45:00Z"
+  }
+]
