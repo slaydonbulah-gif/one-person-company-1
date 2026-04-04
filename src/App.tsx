@@ -592,9 +592,7 @@ function App() {
             {currentPage === 'local-knowledge' && <LocalKnowledge />}
             {currentPage === 'knowledge-market' && <KnowledgeMarket />}
             {currentPage === 'workflows' && <WorkflowMarket />}
-            {currentPage === 'chat' && (
-               <ChatPage selectedRoles={selectedRoles} />
-            )}
+            {currentPage === 'chat' && <ChatPage />}
             {currentPage === 'node-management' && <NodeManagement />}
             {currentPage === 'automation-workflow' && <AutomationWorkflow />}
             {currentPage === 'data-analysis' && <DataAnalysis />}

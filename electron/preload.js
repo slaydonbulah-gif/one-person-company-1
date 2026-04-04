@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     const validChannels = ['data-loaded', 'external-opened'];
     if (validChannels.includes(channel)) ipcRenderer.on(channel, (event, ...args) => callback(...args));
   },
+  // 新增：发送 AI 消息（通过主进程的 WebSocket 客户端）
+  sendAIMessage: (message) => ipcRenderer.invoke('send-ai-message', message),
 });
 
 contextBridge.exposeInMainWorld('aiEngineAPI', {

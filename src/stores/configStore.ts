@@ -28,7 +28,7 @@ interface ConfigState {
 export const useConfigStore = create<ConfigState>()(
   persist(
     (set, get) => ({
-      serviceUrl: 'http://127.0.0.1:18790',
+      serviceUrl: 'http://127.0.0.1:18789',
       authToken: '',
       models: [],
       setServiceUrl: (url) => set({ serviceUrl: url }),

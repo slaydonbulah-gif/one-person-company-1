@@ -2,7 +2,25 @@
   "gateway": {
     "port": 18790,
     "auth": {
-      "mode": "none"
+      "mode": "token",
+      "token": "clawx-44eabb15036abeea5a48af9c2bfe9b80"
+    }
+  },
+  "models": {
+    "providers": {
+      "deepseek": {
+        "baseUrl": "https://api.deepseek.com/v1",
+        "apiKey": "sk-84d34a0fef6140e9838c630dbf021dfb",
+        "api": "openai-completions",
+        "models": [
+          { "id": "deepseek-chat", "name": "DeepSeek V3" }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": { "primary": "deepseek/deepseek-chat" }
     }
   }
 }

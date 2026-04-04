@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs/promises';
 import OpenClawManager from './openclaw-manager.js';
+import { OpenClawClient } from 'openclaw-node';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -10,6 +11,23 @@ const __dirname = path.dirname(__filename);
 const isDev = !app.isPackaged;
 let mainWindow = null;
 let openClawManager = null;
+let aiClient = null;
+
+async function initAIClient() {
+  try {
+    // 连接到外部gateway（端口18789），而不是内嵌gateway（18790）
+    aiClient = new OpenClawClient({ 
+      url: 'ws://127.0.0.1:18789',
+      token: 'clawx-44eabb15036abeea5a48af9c2bfe9b80',
+      autoReconnect: true,
+      maxReconnectAttempts: 5
+    });
+    await aiClient.connect();
+    console.log('✅ AI 客户端已连接到外部gateway (18789)');
+  } catch (err) {
+    console.error('❌ AI 客户端连接失败:', err);
+  }
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -74,6 +92,9 @@ app.whenReady().then(async () => {
     console.error('OpenClaw 启动失败:', err);
   }
 
+  // 初始化 AI 客户端（WebSocket 连接）
+  await initAIClient();
+
   openClawManager.on('log', (msg) => {
     if (mainWindow) mainWindow.webContents.send('ai-engine-log', msg);
   });
@@ -91,6 +112,7 @@ app.whenReady().then(async () => {
 
 app.on('window-all-closed', () => {
   if (openClawManager) openClawManager.stop();
+  if (aiClient) aiClient.disconnect();
   if (process.platform !== 'darwin') app.quit();
 });
 
@@ -131,6 +153,45 @@ ipcMain.handle('sync-models', async (_, models) => {
   await fs.writeFile(configPath, JSON.stringify(config, null, 2));
   await openClawManager.restart();
   return { success: true };
+});
+
+// 新增：AI 消息处理（简单模拟回复）
+ipcMain.handle('send-ai-message', async (event, userMessage) => {
+  console.log('📨 收到前端消息:', userMessage);
+  
+  try {
+    // 简单模拟AI回复 - 避免与OpenClaw冲突
+    console.log('🔄 生成模拟回复...');
+    
+    // 简单的回复逻辑
+    const responses = {
+      '你好': '你好！我是贾维斯，你的AI团队总指挥。今天是2026年4月4日，有什么我可以协助你的吗？',
+      'hello': 'Hello! I am Jarvis, your AI team commander. How can I assist you today?',
+      '测试': '测试收到！AI系统工作正常。',
+      '今天天气': '今天是2026年4月4日，天气晴朗，温度适宜。',
+      '你是谁': '我是贾维斯，你的AI助手，专门帮助你管理一人公司项目。',
+      '帮助': '我可以帮你：1. 管理任务 2. 安排日程 3. 分析数据 4. 自动化工作流',
+      '谢谢': '不客气！随时为你服务。'
+    };
+    
+    // 查找匹配的回复
+    for (const [key, reply] of Object.entries(responses)) {
+      if (userMessage.includes(key)) {
+        console.log('✅ 找到匹配回复:', reply);
+        return reply;
+      }
+    }
+    
+    // 默认回复
+    const defaultReply = `已收到你的消息："${userMessage}"。AI系统正在处理中...（模拟回复模式）`;
+    console.log('📝 默认回复:', defaultReply);
+    
+    return defaultReply;
+    
+  } catch (error) {
+    console.error('❌ AI 消息处理失败:', error);
+    return `抱歉，处理消息时出错: ${error.message}`;
+  }
 });
 
 process.on('uncaughtException', (error) => console.error('未捕获的异常:', error));

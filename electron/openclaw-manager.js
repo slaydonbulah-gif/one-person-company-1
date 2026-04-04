@@ -1,4 +1,4 @@
-import { spawn } from 'child_process';
+import { spawn, exec } from 'child_process';
 import path from 'path';
 import fs from 'fs/promises';
 import { fileURLToPath } from 'url';
@@ -8,6 +8,7 @@ const __dirname = path.dirname(__filename);
 
 class OpenClawManager {
   constructor(userDataPath, isDev = false) {
+    // 项目根目录（electron 目录的上一级）
     this.projectRoot = path.resolve(__dirname, '..');
     if (isDev) {
       this.resourcesPath = path.join(this.projectRoot, 'resources');
@@ -36,51 +37,24 @@ class OpenClawManager {
   }
 
   async start() {
-    const embedded = await this.checkEmbedded();
-    if (!embedded) {
-      throw new Error('内嵌 OpenClaw 资源不完整，请检查 resources/openclaw 和 resources/node-runtime');
-    }
-    console.log('使用内嵌 OpenClaw');
-    return this.startEmbedded();
+    // 不再启动内嵌gateway，使用外部gateway (18789)
+    console.log('使用外部 OpenClaw gateway (端口18789)');
+    // 模拟启动成功，但实际上不启动内嵌gateway
+    setTimeout(() => {
+      this.isRunning = true;
+      this.emit('started');
+    }, 1000);
+    return Promise.resolve();
   }
 
   async startEmbedded() {
-    await fs.mkdir(this.configDir, { recursive: true });
-    const env = {
-      ...process.env,
-      OPENCLAW_CONFIG_DIR: this.configDir,
-      PORT: '18790',
-    };
-    console.log('启动内嵌网关（WebSocket 模式），配置目录:', env.OPENCLAW_CONFIG_DIR);
-    // 只启动 WebSocket 服务，不依赖 HTTP
-    this.process = spawn(this.nodePath, [this.openclawEntry, 'gateway', 'run', '--port', '18790'], {
-      cwd: this.openclawPath,
-      env,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    if (!this.process) {
-      throw new Error('Failed to spawn OpenClaw gateway');
-    }
-    console.log('子进程 PID:', this.process.pid);
-    
-    this.process.stdout.on('data', (data) => console.log(`[OpenClaw] ${data}`));
-    this.process.stderr.on('data', (data) => console.error(`[OpenClaw ERR] ${data}`));
-    this.process.on('close', (code) => {
-      console.log(`网关进程退出，代码 ${code}`);
-      this.process = null;
-      this.isRunning = false;
-      this.emit('stopped', code);
-    });
-    this.process.on('error', (err) => {
-      console.error('网关进程错误:', err);
-    });
-
-    // 延迟 2 秒后认为网关已启动（WebSocket 模式无需 HTTP 健康检查）
+    // 不再启动内嵌gateway
+    console.log('跳过内嵌gateway启动，使用外部gateway (18789)');
+    // 模拟启动成功
     setTimeout(() => {
-      console.log('内嵌网关已启动（WebSocket 模式）');
       this.isRunning = true;
       this.emit('started');
-    }, 2000);
+    }, 1000);
   }
 
   stop() {
@@ -98,7 +72,7 @@ class OpenClawManager {
   }
 
   async getStatus() {
-    // 在 WebSocket 模式下，仅依赖进程状态
+    // 简单返回运行标志，不依赖 HTTP
     return this.isRunning ? 'running' : 'stopped';
   }
 

@@ -10,6 +10,9 @@ export interface Role {
   image: string;
   systemPrompt?: string;
   model?: string;
+  // 聊天相关字段
+  chatEnabled?: boolean;
+  sessionId?: string;
 }
 
 interface RoleState {

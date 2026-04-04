@@ -1,19 +1,51 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useConfigStore } from '../stores/configStore';
+import { roleChatService, type ChatMessage } from '../services/role-chat-service';
+import { type Role } from '../stores/roleStore';
 
 interface AgentChatModalProps {
-  agent: any;
+  agent: Role;
   onClose: () => void;
 }
 
 const AgentChatModal: React.FC<AgentChatModalProps> = ({ agent, onClose }) => {
-  const { apiUrl, apiKey, model: globalModel } = useConfigStore();
-  const [messages, setMessages] = useState([
-    { role: 'agent', content: `你好，我是 ${agent.name}。有什么我可以帮你的吗？`, time: new Date().toLocaleTimeString() }
-  ]);
+  const { serviceUrl, authToken, models } = useConfigStore();
+  const globalModel = models.find(m => m.isDefault)?.model || '';
+  
+  // 转换消息格式
+  const [messages, setMessages] = useState<Array<{ 
+    role: 'user' | 'agent', 
+    content: string, 
+    time: string 
+  }>>([]);
+  
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // 加载聊天历史
+  useEffect(() => {
+    const loadChatHistory = () => {
+      const chatMessages = roleChatService.getRoleMessages(agent.id);
+      
+      if (chatMessages.length === 0) {
+        // 如果没历史，显示欢迎消息
+        setMessages([
+          { role: 'agent', content: `你好，我是 ${agent.name}。${agent.description}。有什么我可以帮你的吗？`, time: new Date().toLocaleTimeString() }
+        ]);
+      } else {
+        // 转换历史消息格式
+        const formattedMessages = chatMessages.map(msg => ({
+          role: msg.role === 'user' ? 'user' : 'agent',
+          content: msg.content,
+          time: new Date(msg.timestamp).toLocaleTimeString(),
+        }));
+        setMessages(formattedMessages);
+      }
+    };
+    
+    loadChatHistory();
+  }, [agent.id]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -23,38 +55,35 @@ const AgentChatModal: React.FC<AgentChatModalProps> = ({ agent, onClose }) => {
     if (!inputValue.trim() || isLoading) return;
 
     const userMsg = {
-      role: 'user',
+      role: 'user' as const,
       content: inputValue,
       time: new Date().toLocaleTimeString(),
     };
+    
+    // 立即显示用户消息
     setMessages(prev => [...prev, userMsg]);
     setInputValue('');
     setIsLoading(true);
 
     try {
-      const response = await fetch(`${serviceUrl}/v1/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': apiKey ? `Bearer ${apiKey}` : '',
-        },
-        body: JSON.stringify({
-          model: agent.model || globalModel,
-          messages: [
-            { role: 'system', content: agent.systemPrompt || '你是一个专业的 AI 助手。' },
-            ...messages.map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.content })),
-            { role: 'user', content: inputValue }
-          ],
-          stream: false,
-        }),
-      });
-
-      const data = await response.json();
-      const reply = data.choices[0]?.message?.content || '抱歉，我没有得到有效回复。';
-      setMessages(prev => [...prev, { role: 'agent', content: reply, time: new Date().toLocaleTimeString() }]);
+      // 使用角色聊天服务发送消息
+      const response = await roleChatService.sendMessage(agent, inputValue);
+      
+      // 添加AI回复
+      const agentMsg = {
+        role: 'agent' as const,
+        content: response.content,
+        time: new Date(response.timestamp).toLocaleTimeString(),
+      };
+      
+      setMessages(prev => [...prev, agentMsg]);
     } catch (error) {
-      console.error('调用 OpenClaw 失败:', error);
-      setMessages(prev => [...prev, { role: 'agent', content: '❌ 调用 AI 服务失败，请检查配置。', time: new Date().toLocaleTimeString() }]);
+      console.error('调用角色聊天服务失败:', error);
+      setMessages(prev => [...prev, { 
+        role: 'agent', 
+        content: '❌ 消息发送失败，请检查网络连接或稍后重试。', 
+        time: new Date().toLocaleTimeString() 
+      }]);
     } finally {
       setIsLoading(false);
     }
