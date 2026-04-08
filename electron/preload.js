@@ -13,6 +13,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   // 新增：发送 AI 消息（通过主进程的 WebSocket 客户端）
   sendAIMessage: (message) => ipcRenderer.invoke('send-ai-message', message),
+  // 流式 AI 消息 API
+  sendAIMessageStream: (messageId, content, sessionKey) => ipcRenderer.invoke('send-ai-message-stream', { messageId, content, sessionKey }),
+  onAIStreamEvent: (callback) => ipcRenderer.on('ai-stream-event', (_, event) => callback(event)),
+  offAIStreamEvent: (callback) => ipcRenderer.removeListener('ai-stream-event', callback),
 });
 
 contextBridge.exposeInMainWorld('aiEngineAPI', {

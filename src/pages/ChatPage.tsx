@@ -1,18 +1,27 @@
 import { useState, useEffect, useRef } from 'react';
-import openclawAPI from '../services/openclaw-api';
+import openclawAPIStream from '../services/openclaw-api-stream';
 import { useChatConfigStore } from '../stores/chatConfigStore';
 import { useRoleStore } from '../stores/roleStore';
 import { roleChatService, type RoleChatSession } from '../services/role-chat-service';
 
+type MessageRole = 'user' | 'assistant' | 'thinking' | 'tool_call' | 'tool_result';
+
 interface Message {
   id: string;
-  role: 'user' | 'assistant';
+  role: MessageRole;
   name: string;
   content: string;
   time: string;
   avatar: string;
   color: string;
-  roleId?: number; // 新增：关联的角色ID，null表示默认AI助手
+  roleId?: number; // 关联的角色ID，null表示默认AI助手
+  metadata?: {
+    toolName?: string;
+    toolId?: string;
+    toolArgs?: any;
+    toolResult?: any;
+    toolError?: any;
+  };
 }
 
 const ChatPage: React.FC = () => {
@@ -77,16 +86,117 @@ const ChatPage: React.FC = () => {
       
       try {
         console.log('正在连接到 OpenClaw...');
-        await openclawAPI.connect();
+        await openclawAPIStream.connect();
         if (!isMounted) return;
         
-        console.log('OpenClaw HTTP连接成功');
+        console.log('OpenClaw连接成功');
         setIsConnected(true);
+        
+        // 添加事件监听器，用于显示思考过程和工具调用
+        const handleThinking = (event: any) => {
+          console.log('收到thinking事件:', event);
+          if (selectedRoleId !== null) return; // 只显示默认AI助手的事件
+          
+          const thinkingMsg: Message = {
+            id: `thinking_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            role: 'thinking',
+            name: 'AI助手',
+            content: '正在思考...',
+            time: new Date().toLocaleTimeString(),
+            avatar: '',
+            color: 'primary',
+            roleId: null,
+            metadata: {
+              toolName: event.data?.tool_name,
+              toolId: event.data?.tool_id,
+              toolArgs: event.data?.args,
+            },
+          };
+          
+          setMessages(prev => {
+            // 移除之前的thinking消息，只保留最新的
+            const filtered = prev.filter(msg => msg.role !== 'thinking');
+            return [...filtered, thinkingMsg];
+          });
+        };
+        
+        const handleToolCall = (event: any) => {
+          console.log('收到tool_call事件:', event);
+          if (selectedRoleId !== null) return;
+          
+          const toolName = event.data?.tool_name || event.data?.name || '未知工具';
+          const toolArgs = event.data?.args || event.data?.arguments || {};
+          
+          const toolCallMsg: Message = {
+            id: `tool_call_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            role: 'tool_call',
+            name: 'AI助手',
+            content: `调用工具: ${toolName}`,
+            time: new Date().toLocaleTimeString(),
+            avatar: '',
+            color: 'blue',
+            roleId: null,
+            metadata: {
+              toolName,
+              toolId: event.data?.tool_id || event.data?.id,
+              toolArgs,
+            },
+          };
+          
+          setMessages(prev => {
+            // 移除之前的thinking消息
+            const filtered = prev.filter(msg => msg.role !== 'thinking');
+            return [...filtered, toolCallMsg];
+          });
+        };
+        
+        const handleToolResult = (event: any) => {
+          console.log('收到tool_result事件:', event);
+          if (selectedRoleId !== null) return;
+          
+          const toolResult = event.data?.result || event.data?.output || '无结果';
+          const toolError = event.data?.error;
+          const toolId = event.data?.tool_id || event.data?.id;
+          
+          const content = toolError 
+            ? `工具执行失败: ${toolError}`
+            : `工具执行完成`;
+          
+          const toolResultMsg: Message = {
+            id: `tool_result_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+            role: 'tool_result',
+            name: 'AI助手',
+            content,
+            time: new Date().toLocaleTimeString(),
+            avatar: '',
+            color: toolError ? 'red' : 'green',
+            roleId: null,
+            metadata: {
+              toolId,
+              toolResult,
+              toolError,
+            },
+          };
+          
+          setMessages(prev => [...prev, toolResultMsg]);
+        };
+        
+        // 注册事件监听器
+        openclawAPIStream.on('thinking', handleThinking);
+        openclawAPIStream.on('tool_call', handleToolCall);
+        openclawAPIStream.on('tool_result', handleToolResult);
+        
+        // 保存清理函数
+        (window as any).__openclawEventHandlers = {
+          thinking: handleThinking,
+          tool_call: handleToolCall,
+          tool_result: handleToolResult,
+        };
         
         // 尝试加载历史消息（非必需，失败不影响聊天）
         try {
           console.log('正在加载历史消息...');
-          const history = await openclawAPI.getHistory();
+          const history = await openclawAPIStream.getHistory();
           if (!isMounted) return;
           
           console.log('历史消息:', history);
@@ -95,7 +205,7 @@ const ChatPage: React.FC = () => {
             // 转换历史消息格式
             const formattedHistory = history.map(msg => ({
               id: `msg_${msg.timestamp || Date.now()}`,
-              role: msg.role as 'user' | 'assistant',
+              role: msg.role as MessageRole,
               name: msg.role === 'user' ? '你' : 'AI助手',
               content: msg.content,
               time: msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString() : new Date().toLocaleTimeString(),
@@ -132,7 +242,17 @@ const ChatPage: React.FC = () => {
       isMounted = false;
       isMountedRef.current = false;
       if (retryTimeout) clearTimeout(retryTimeout);
-      openclawAPI.disconnect();
+      
+      // 移除事件监听器
+      const handlers = (window as any).__openclawEventHandlers;
+      if (handlers) {
+        openclawAPIStream.off('thinking', handlers.thinking);
+        openclawAPIStream.off('tool_call', handlers.tool_call);
+        openclawAPIStream.off('tool_result', handlers.tool_result);
+        delete (window as any).__openclawEventHandlers;
+      }
+      
+      openclawAPIStream.disconnect();
       // 不再取消正在进行的请求，让它们自然完成
       // 只清理引用，避免内存泄漏
       abortControllerRef.current = null;
@@ -231,7 +351,7 @@ const ChatPage: React.FC = () => {
     // 如果没有连接，尝试重新连接
     if (!isConnected) {
       try {
-        await openclawAPI.connect();
+        await openclawAPIStream.connect();
         if (!currentIsMounted) return;
         setIsConnected(true);
       } catch (error) {
@@ -262,10 +382,10 @@ const ChatPage: React.FC = () => {
     };
     
     // 添加临时思考消息
-    const thinkingId = `thinking_${Date.now()}`;
+    let thinkingId = `thinking_${Date.now()}`;
     const thinkingMsg: Message = {
       id: thinkingId,
-      role: 'assistant',
+      role: 'thinking',
       name: selectedRoleId ? sessions.find(s => s.roleId === selectedRoleId)?.role.name || 'AI助手' : 'AI助手',
       content: '正在思考...',
       time: new Date().toLocaleTimeString(),
@@ -306,13 +426,236 @@ const ChatPage: React.FC = () => {
         
         response = await roleChatService.sendMessage(currentSession.role, inputMessage);
       } else {
-        // 发送给默认AI助手
+        // 发送给默认AI助手 - 使用流式API
         const config = useChatConfigStore.getState().config;
         
-        response = await openclawAPI.sendMessage(inputMessage, currentHistory, {
-          signal: abortControllerRef.current.signal,
-          memoryDepth: config.memoryDepth
-        });
+        // 生成唯一的消息ID用于流式处理
+        const streamMessageId = `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        // 更新thinking消息的ID，以便与流式事件关联
+        const thinkingMsgIndex = messages.findIndex(msg => msg.id === thinkingId);
+        if (thinkingMsgIndex !== -1) {
+          const updatedMessages = [...messages];
+          updatedMessages[thinkingMsgIndex] = {
+            ...updatedMessages[thinkingMsgIndex],
+            id: `thinking_${streamMessageId}`,
+            metadata: { streamMessageId }
+          };
+          setMessages(updatedMessages);
+          thinkingId = `thinking_${streamMessageId}`; // 更新本地引用
+        }
+        
+        // 用于累积文本
+        let accumulatedText = '';
+        let finalAssistantMessageId = `assistant_${streamMessageId}`;
+        
+        // 发送流式消息
+        response = await openclawAPIStream.sendMessageStream(
+          streamMessageId,
+          inputMessage,
+          {
+            signal: abortControllerRef.current.signal,
+            sessionKey: 'one-person-company-session',
+            onEvent: (event) => {
+              console.log('📥 收到流式事件:', event.type, event.messageId);
+              
+              // 确保组件仍然挂载
+              if (!currentIsMounted) return;
+              
+              switch (event.type) {
+                case 'thinking':
+                  // 详细记录thinking事件数据
+                  console.log('🧠 thinking事件完整数据:', {
+                    eventType: event.type,
+                    messageId: event.messageId,
+                    timestamp: event.timestamp,
+                    data: event.data,
+                    text: event.data.text,
+                    reasoning: event.data.reasoning,
+                    step: event.data.step,
+                    totalSteps: event.data.totalSteps,
+                    hasThinkingContent: !!(event.data.text || event.data.reasoning)
+                  });
+                  
+                  // 更新thinking消息内容，显示详细思考过程
+                  const thinkingText = event.data.text || event.data.reasoning || '正在思考...';
+                  setMessages(prev => prev.map(msg => {
+                    if (msg.id === thinkingId) {
+                      // 如果thinking消息已经存在，累积思考内容
+                      const currentContent = msg.content;
+                      const newContent = currentContent === '正在思考...' 
+                        ? thinkingText 
+                        : currentContent + '\n' + thinkingText;
+                      
+                      return {
+                        ...msg,
+                        content: newContent,
+                        metadata: { 
+                          ...msg.metadata, 
+                          thinking: true,
+                          reasoning: event.data.reasoning,
+                          step: event.data.step,
+                          totalSteps: event.data.totalSteps
+                        }
+                      };
+                    }
+                    return msg;
+                  }));
+                  break;
+                  
+                case 'text_chunk':
+                  // 调试：显示原始文本数据
+                  console.log('🔍 text_chunk 原始数据:', {
+                    chunkText: event.data.text,
+                    chunkLength: event.data.text.length,
+                    isIncremental: event.data.isIncremental,
+                    accumulated: event.data.accumulated,
+                    timestamp: Date.now(),
+                    messageId: event.messageId
+                  });
+                  
+                  // 检查重复文本：如果新文本与已累积文本末尾重复，则跳过
+                  let newText = event.data.text;
+                  if (accumulatedText.endsWith(newText)) {
+                    console.log('⚠️ 检测到重复文本，跳过:', newText.substring(0, 20) + (newText.length > 20 ? '...' : ''));
+                    break; // 跳过此chunk
+                  }
+                  
+                  // 累积文本并更新或创建assistant消息
+                  accumulatedText += newText;
+                  
+                  setMessages(prev => {
+                    // 查找现有的assistant消息
+                    const existingIndex = prev.findIndex(msg => 
+                      msg.id === finalAssistantMessageId || 
+                      (msg.metadata?.streamMessageId === streamMessageId && msg.role === 'assistant')
+                    );
+                    
+                    if (existingIndex !== -1) {
+                      // 更新现有消息
+                      const updated = [...prev];
+                      updated[existingIndex] = {
+                        ...updated[existingIndex],
+                        content: accumulatedText,
+                        timestamp: Date.now() // 更新时间
+                      };
+                      return updated;
+                    } else {
+                      // 第一次收到text_chunk：将thinking消息转换为assistant消息（保持相同ID）
+                      return prev.map(msg => {
+                        if (msg.id === thinkingId) {
+                          // 将thinking消息转换为assistant消息，但保持相同ID
+                          return {
+                            ...msg,
+                            role: 'assistant' as const,
+                            content: accumulatedText,
+                            time: new Date().toLocaleTimeString(),
+                            // 保留原有metadata，添加streamMessageId
+                            metadata: { ...msg.metadata, streamMessageId }
+                          };
+                        }
+                        return msg;
+                      });
+                    }
+                  });
+                  break;
+                  
+                case 'tool_call':
+                  // 添加tool_call消息
+                  const toolCallMsg: Message = {
+                    id: `tool_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+                    role: 'tool_call',
+                    name: '工具调用',
+                    content: `调用工具: ${event.data.tool_name}`,
+                    time: new Date().toLocaleTimeString(),
+                    avatar: '',
+                    color: 'secondary',
+                    metadata: {
+                      toolName: event.data.tool_name,
+                      toolArgs: event.data.args,
+                      streamMessageId
+                    }
+                  };
+                  setMessages(prev => prev.concat(toolCallMsg));
+                  break;
+                  
+                case 'tool_result':
+                  // 添加tool_result消息
+                  const toolResultMsg: Message = {
+                    id: `tool_result_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+                    role: 'tool_result',
+                    name: '工具结果',
+                    content: `工具 ${event.data.tool_name} 执行完成`,
+                    time: new Date().toLocaleTimeString(),
+                    avatar: '',
+                    color: 'tertiary',
+                    metadata: {
+                      toolName: event.data.tool_name,
+                      toolResult: event.data.result,
+                      streamMessageId
+                    }
+                  };
+                  setMessages(prev => prev.concat(toolResultMsg));
+                  break;
+                  
+                case 'done':
+                  // 流式完成，确保assistant消息存在且内容完整
+                  if (accumulatedText) {
+                    setMessages(prev => {
+                      // 查找assistant消息
+                      const existingIndex = prev.findIndex(msg => 
+                        msg.id === finalAssistantMessageId || 
+                        (msg.metadata?.streamMessageId === streamMessageId && msg.role === 'assistant')
+                      );
+                      
+                      if (existingIndex !== -1) {
+                        // 更新现有消息
+                        const updated = [...prev];
+                        updated[existingIndex] = {
+                          ...updated[existingIndex],
+                          content: accumulatedText,
+                          metadata: { ...updated[existingIndex].metadata, completed: true }
+                        };
+                        return updated;
+                      }
+                      return prev;
+                    });
+                  }
+                  break;
+                  
+                case 'error':
+                  console.error('流式处理错误:', event.data.error);
+                  // 移除thinking消息，添加错误消息
+                  setMessages(prev => {
+                    const errorMsg: Message = {
+                      id: `error_${Date.now()}`,
+                      role: 'assistant',
+                      name: 'AI助手',
+                      content: `错误: ${event.data.error}`,
+                      time: new Date().toLocaleTimeString(),
+                      avatar: '',
+                      color: 'primary',
+                    };
+                    return prev
+                      .filter(msg => msg.id !== thinkingId)
+                      .concat(errorMsg);
+                  });
+                  break;
+              }
+            }
+          }
+        );
+        
+        // 响应对象（兼容现有代码）
+        response = {
+          id: streamMessageId,
+          content: accumulatedText || '没有收到回复',
+          role: 'assistant' as const,
+          timestamp: Date.now()
+        };
+        
+        // 流式处理中，UI已通过事件处理器更新，这里直接返回避免重复
+        return;
       }
       
       // 检查组件是否仍然挂载
@@ -323,7 +666,7 @@ const ChatPage: React.FC = () => {
       
       console.log('收到响应:', response);
       
-      // 移除临时思考消息，添加真实回复
+      // 移除临时思考消息，添加真实回复（仅限非流式处理：角色聊天）
       const aiMsg: Message = {
         id: `msg_${Date.now()}_ai`,
         role: 'assistant',
@@ -357,11 +700,22 @@ const ChatPage: React.FC = () => {
         setMessages(prev => prev.filter(msg => msg.id !== thinkingId));
       } else {
         // 移除临时思考消息，添加错误消息
+        let errorContent = '抱歉，消息发送失败。请检查网络连接或稍后重试。';
+        
+        // 提供更具体的错误信息
+        if (error.message.includes('流式 API 不可用') || error.message.includes('同步 AI 消息 API 也不可用')) {
+          errorContent = `AI 服务配置问题:\n${error.message}\n\n请重启 Electron 应用后重试。`;
+        } else if (error.message.includes('不在 Electron 环境中')) {
+          errorContent = '当前不在 Electron 环境中，流式事件功能需要 Electron。请通过 Electron 启动应用。';
+        } else {
+          errorContent = `错误: ${error.message.substring(0, 100)}${error.message.length > 100 ? '...' : ''}`;
+        }
+        
         const errorMsg: Message = {
           id: `msg_${Date.now()}_error`,
           role: 'assistant',
           name: selectedRoleId ? sessions.find(s => s.roleId === selectedRoleId)?.role.name || 'AI助手' : 'AI助手',
-          content: '抱歉，消息发送失败。请检查网络连接或稍后重试。',
+          content: errorContent,
           time: new Date().toLocaleTimeString(),
           avatar: '',
           color: 'primary',
@@ -421,26 +775,82 @@ const ChatPage: React.FC = () => {
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6 custom-scrollbar pb-24">
-          {messages.map(msg => (
-            <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[70%] rounded-2xl px-4 py-3 ${msg.role === 'user' ? 'bg-primary/20 rounded-br-none' : 'bg-slate-800/50 rounded-bl-none'}`}>
-                <div className="flex items-center gap-2 mb-1">
-                  {msg.role !== 'user' && msg.avatar && (
-                    <img
-                      className="w-6 h-6 rounded-full"
-                      src={msg.avatar}
-                      alt={msg.name}
-                    />
+          {messages.map(msg => {
+            // 根据消息类型设置不同的样式
+            let bubbleClass = '';
+            let nameColor = '';
+            
+            switch (msg.role) {
+              case 'user':
+                bubbleClass = 'bg-primary/20 rounded-br-none justify-end';
+                nameColor = 'text-primary';
+                break;
+              case 'assistant':
+                bubbleClass = 'bg-slate-800/50 rounded-bl-none justify-start';
+                nameColor = 'text-slate-300';
+                break;
+              case 'thinking':
+                bubbleClass = 'bg-blue-900/30 border border-blue-500/30 rounded-bl-none justify-start animate-pulse';
+                nameColor = 'text-blue-300';
+                break;
+              case 'tool_call':
+                bubbleClass = 'bg-yellow-900/30 border border-yellow-500/30 rounded-bl-none justify-start';
+                nameColor = 'text-yellow-300';
+                break;
+              case 'tool_result':
+                bubbleClass = msg.metadata?.toolError 
+                  ? 'bg-red-900/30 border border-red-500/30 rounded-bl-none justify-start'
+                  : 'bg-green-900/30 border border-green-500/30 rounded-bl-none justify-start';
+                nameColor = msg.metadata?.toolError ? 'text-red-300' : 'text-green-300';
+                break;
+              default:
+                bubbleClass = 'bg-slate-800/50 rounded-bl-none justify-start';
+                nameColor = 'text-slate-300';
+            }
+            
+            const isUser = msg.role === 'user';
+            
+            return (
+              <div key={msg.id} className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[70%] rounded-2xl px-4 py-3 ${bubbleClass}`}>
+                  <div className="flex items-center gap-2 mb-1">
+                    {!isUser && msg.avatar && (
+                      <img
+                        className="w-6 h-6 rounded-full"
+                        src={msg.avatar}
+                        alt={msg.name}
+                      />
+                    )}
+                    <span className={`text-xs font-semibold ${nameColor}`}>
+                      {msg.name}
+                    </span>
+                    <span className="text-xs text-slate-500">{msg.time}</span>
+                  </div>
+                  <div className="text-white text-sm whitespace-pre-wrap">{msg.content}</div>
+                  
+                  {/* 显示工具调用的详细信息 */}
+                  {msg.role === 'tool_call' && msg.metadata?.toolArgs && (
+                    <div className="mt-2 pt-2 border-t border-yellow-500/20 text-xs text-yellow-200/70">
+                      <div className="font-mono">
+                        {JSON.stringify(msg.metadata.toolArgs, null, 2)}
+                      </div>
+                    </div>
                   )}
-                  <span className={`text-xs font-semibold ${msg.role === 'user' ? 'text-primary' : 'text-slate-300'}`}>
-                    {msg.name}
-                  </span>
-                  <span className="text-xs text-slate-500">{msg.time}</span>
+                  
+                  {/* 显示工具结果的详细信息 */}
+                  {msg.role === 'tool_result' && msg.metadata?.toolResult && (
+                    <div className={`mt-2 pt-2 border-t ${msg.metadata?.toolError ? 'border-red-500/20' : 'border-green-500/20'} text-xs ${msg.metadata?.toolError ? 'text-red-200/70' : 'text-green-200/70'}`}>
+                      <div className="font-mono max-h-40 overflow-y-auto">
+                        {typeof msg.metadata.toolResult === 'string' 
+                          ? msg.metadata.toolResult
+                          : JSON.stringify(msg.metadata.toolResult, null, 2)}
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="text-white text-sm whitespace-pre-wrap">{msg.content}</div>
               </div>
-            </div>
-          ))}
+            );
+          })}
           <div ref={messagesEndRef} />
         </div>
 
